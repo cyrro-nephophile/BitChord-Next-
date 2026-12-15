@@ -74,7 +74,7 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
 
 fn whole_rate(rate: f64) -> Option<u64> {
     let rounded = rate.round();
-    if rounded < 1.0 || (rate - rounded).abs() > 1.0e-9 || rounded > u64::MAX as f64 {
+    if rounded < 1.0 || (rate - rounded).abs() > 1.0e-9 || rounded >= i64::MAX as f64 {
         None
     } else {
         Some(rounded as u64)

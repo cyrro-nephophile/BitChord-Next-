@@ -30,7 +30,7 @@ std::vector<float> Resample(
     double output_rate
 ) {
   if (input.empty() ||
-      input.size() > static_cast<std::size_t>(std::numeric_limits<int32_t>::max())) {
+      input.size() > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max())) {
     return {};
   }
 
@@ -38,7 +38,7 @@ std::vector<float> Resample(
       bitchord_resampler_output_len(input.size(), input_rate, output_rate);
   if (output_size == 0 ||
       output_size > std::vector<float>().max_size() ||
-      output_size > static_cast<std::size_t>(std::numeric_limits<int32_t>::max())) {
+      output_size > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max())) {
     return {};
   }
 
