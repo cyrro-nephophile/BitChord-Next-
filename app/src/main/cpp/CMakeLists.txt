@@ -51,7 +51,7 @@ add_custom_command(
         "CARGO_TARGET_DIR=${BITCHORD_RUST_TARGET_DIR}"
         "${CARGO_EXECUTABLE}" ndk
         -t "${ANDROID_ABI}"
-        -p 26
+        -P 26
         build
         --release
         --locked
