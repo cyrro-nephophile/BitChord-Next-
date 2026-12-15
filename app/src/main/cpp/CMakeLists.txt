@@ -22,10 +22,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # The analysis resampler is implemented in Rust and linked as a static library.
 # cargo-ndk configures the Android NDK compiler/linker for the selected ABI.
-find_program(CARGO_NDK_EXECUTABLE NAMES cargo-ndk)
-if(NOT CARGO_NDK_EXECUTABLE)
+find_program(CARGO_EXECUTABLE NAMES cargo)
+if(NOT CARGO_EXECUTABLE)
     message(FATAL_ERROR
-        "Rust resampler build requires cargo-ndk. Install Rust targets and run: "
+        "Rust resampler build requires Cargo and cargo-ndk. Install Rust targets and run: "
         "cargo install cargo-ndk --version 4.1.2 --locked. "
         "See rust/resampler/README.md.")
 endif()
@@ -49,7 +49,7 @@ add_custom_command(
     OUTPUT "${BITCHORD_RUST_STATIC_LIBRARY}"
     COMMAND "${CMAKE_COMMAND}" -E env
         "CARGO_TARGET_DIR=${BITCHORD_RUST_TARGET_DIR}"
-        "${CARGO_NDK_EXECUTABLE}"
+        "${CARGO_EXECUTABLE}" ndk
         -t "${ANDROID_ABI}"
         -p 26
         build
