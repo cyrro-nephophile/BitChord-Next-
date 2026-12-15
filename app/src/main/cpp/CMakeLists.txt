@@ -20,6 +20,58 @@ get_filename_component(BITCHORD_NATIVE_DIR
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# The analysis resampler is implemented in Rust and linked as a static library.
+# cargo-ndk configures the Android NDK compiler/linker for the selected ABI.
+find_program(CARGO_NDK_EXECUTABLE NAMES cargo-ndk)
+if(NOT CARGO_NDK_EXECUTABLE)
+    message(FATAL_ERROR
+        "Rust resampler build requires cargo-ndk. Install Rust targets and run: "
+        "cargo install cargo-ndk --version 4.1.2 --locked. "
+        "See rust/resampler/README.md.")
+endif()
+
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(BITCHORD_RUST_TARGET "aarch64-linux-android")
+elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
+    set(BITCHORD_RUST_TARGET "armv7-linux-androideabi")
+elseif(ANDROID_ABI STREQUAL "x86_64")
+    set(BITCHORD_RUST_TARGET "x86_64-linux-android")
+else()
+    message(FATAL_ERROR "Unsupported Rust resampler Android ABI: ${ANDROID_ABI}")
+endif()
+
+set(BITCHORD_RUST_CRATE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../rust/resampler")
+set(BITCHORD_RUST_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust-target")
+set(BITCHORD_RUST_STATIC_LIBRARY
+    "${BITCHORD_RUST_TARGET_DIR}/${BITCHORD_RUST_TARGET}/release/libbitchord_resampler.a")
+
+add_custom_command(
+    OUTPUT "${BITCHORD_RUST_STATIC_LIBRARY}"
+    COMMAND "${CMAKE_COMMAND}" -E env
+        "CARGO_TARGET_DIR=${BITCHORD_RUST_TARGET_DIR}"
+        "${CARGO_NDK_EXECUTABLE}"
+        -t "${ANDROID_ABI}"
+        -p 26
+        build
+        --release
+        --locked
+        --manifest-path "${BITCHORD_RUST_CRATE_DIR}/Cargo.toml"
+    WORKING_DIRECTORY "${BITCHORD_RUST_CRATE_DIR}"
+    DEPENDS
+        "${BITCHORD_RUST_CRATE_DIR}/Cargo.toml"
+        "${BITCHORD_RUST_CRATE_DIR}/Cargo.lock"
+        "${BITCHORD_RUST_CRATE_DIR}/src/lib.rs"
+    COMMENT "Building BitChord Rust resampler for ${ANDROID_ABI}"
+    VERBATIM
+)
+
+add_custom_target(bitchord_resampler_rust_build
+    DEPENDS "${BITCHORD_RUST_STATIC_LIBRARY}")
+
+add_library(bitchord_resampler_rust STATIC IMPORTED GLOBAL)
+set_target_properties(bitchord_resampler_rust PROPERTIES
+    IMPORTED_LOCATION "${BITCHORD_RUST_STATIC_LIBRARY}")
+
 add_library(bitchord_analysis SHARED
     ${BITCHORD_NATIVE_DIR}/analyzer/audio_analysis.cpp
     ${BITCHORD_NATIVE_DIR}/analyzer/tempo_analysis.cpp
@@ -41,7 +93,8 @@ target_include_directories(bitchord_analysis PRIVATE
 target_compile_options(bitchord_analysis PRIVATE -O3 -fvisibility=hidden)
 
 find_library(log-lib log)
-target_link_libraries(bitchord_analysis ${log-lib})
+target_link_libraries(bitchord_analysis PRIVATE bitchord_resampler_rust ${log-lib} dl m)
+add_dependencies(bitchord_analysis bitchord_resampler_rust_build)
 
 # 16KB page-size support (Android 15+ 16KB kernels, Play requirement): align
 # LOAD segments to 16KB. A superset of 4KB alignment, so 4KB devices are
