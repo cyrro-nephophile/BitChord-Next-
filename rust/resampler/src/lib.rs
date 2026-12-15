@@ -4,9 +4,24 @@
  * Copyright (C) 2026 SFG545 (original Orchard implementation)
  * Copyright (C) 2026 Kushagra Singh (BitChord adaptation)
  *
- * The original Orchard implementation is licensed under the GNU Affero
- * General Public License, version 3 or later. This derivative remains
- * governed by AGPLv3-or-later as part of BitChord's GPL-3.0-or-later work.
+ * Orchard's original source is licensed under the GNU Affero General Public
+ * License, version 3 or later. Per AGPLv3 section 13, this file is combined
+ * here into BitChord -- a work licensed under the GNU General Public
+ * License, version 3 or later -- and remains itself governed by the AGPLv3
+ * as part of that combination.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or (at
+ * your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
